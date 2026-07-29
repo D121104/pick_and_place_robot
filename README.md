@@ -53,7 +53,7 @@ source install/setup.bash
 ros2 launch five_object_bringup fr3_gazebo.launch.py rviz:=false
 ```
 
-This launches the project world, spawns the official FR3 + Franka Hand model at the world origin, bridges simulation time, activates `joint_state_broadcaster` plus `joint_position_example_controller`, and starts `scene_manager`. The scene manager continuously publishes a PlanningScene diff containing `work_table` and the five Gazebo collision objects in the `fr3_link0` frame. The task manager remains `dry_run:=true`, so it only records the five-object workflow and does not command grasping, MoveIt execution, or Gazebo attachment.
+This launches the project world, spawns the official FR3 + Franka Hand model at the world origin, bridges simulation time, activates `joint_state_broadcaster` plus `joint_position_example_controller`, and starts `scene_manager`. Gazebo runs server-only (`-s`) so `gz_ros2_control` does not depend on the workstation OpenGL/EGL GUI stack; start a separate Gazebo GUI client only when interactive visualization is needed. The scene manager continuously publishes a PlanningScene diff containing `work_table` and the five Gazebo collision objects in the `fr3_link0` frame. The task manager remains `dry_run:=true`, so it only records the five-object workflow and does not command grasping, MoveIt execution, or Gazebo attachment.
 
 The official position example controller performs a small joint-space demonstration motion. It is used only to validate Gazebo `ros2_control` interfaces; it is not the final MoveIt trajectory controller. To inspect the active controllers in another sourced terminal, run:
 

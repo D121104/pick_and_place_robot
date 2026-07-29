@@ -58,7 +58,10 @@ def generate_launch_description():
                     # controller requires TCP force interfaces that Gazebo Harmonic does
                     # not publish for the FR3 model.
                     "controller": "joint_position_example_controller",
-                    "gz_args": f"-r {world}",
+                    # Server-only keeps the ros2_control plugin independent of a
+                    # workstation OpenGL/EGL GUI session. Start a separate Gazebo GUI
+                    # client only when interactive visualization is required.
+                    "gz_args": f"-r -s {world}",
                     "rviz": LaunchConfiguration("rviz"),
                 }.items(),
             ),
