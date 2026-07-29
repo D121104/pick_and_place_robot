@@ -1,0 +1,34 @@
+# Named states supplied by the official FR3 + Franka Hand SRDF.
+# Values are radians for arm joints and metres for the finger joints.
+robot:
+  model: fr3
+  planning_group: fr3_arm
+  base_frame: fr3_link0
+  end_effector: fr3_hand
+  tcp_frame: fr3_hand_tcp
+  arm_controller: fr3_arm_controller
+  gripper_controller: fr3_gripper
+  arm_named_poses:
+    ready:
+      fr3_joint1: 0.0
+      fr3_joint2: -0.7853981634
+      fr3_joint3: 0.0
+      fr3_joint4: -2.3561944902
+      fr3_joint5: 0.0
+      fr3_joint6: 1.5707963268
+      fr3_joint7: 0.7853981634
+    extended:
+      fr3_joint1: 0.0
+      fr3_joint2: 0.0
+      fr3_joint3: 0.0
+      fr3_joint4: -0.1
+      fr3_joint5: 0.0
+      fr3_joint6: 1.5707963268
+      fr3_joint7: 0.7853981634
+  gripper_named_poses:
+    open:
+      fr3_finger_joint1: 0.035
+      fr3_finger_joint2: 0.035
+    close:
+      fr3_finger_joint1: 0.0
+      fr3_finger_joint2: 0.0

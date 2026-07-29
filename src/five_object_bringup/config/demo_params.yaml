@@ -1,0 +1,7 @@
+task_manager:
+  ros__parameters:
+    # Installed by five_object_task; do not hard-code source-tree paths.
+    objects_file: ""
+    dry_run: true
+    max_attempts: 3
+    stage_timeout_sec: 5.0

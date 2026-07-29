@@ -1,0 +1,54 @@
+# All coordinates are expressed in the FR3 base frame, fr3_link0.
+# Quaternion convention: [x, y, z, w].
+execution_order: [object_1, object_2, object_3, object_4, object_5]
+objects:
+  - id: object_1
+    model_name: red_cube
+    shape: box
+    dimensions: [0.04, 0.04, 0.04]
+    grasp_width: 0.045
+    approach_distance: 0.10
+    lift_distance: 0.15
+    allowed_touch_links: [fr3_leftfinger, fr3_rightfinger]
+    pick_pose: {frame_id: fr3_link0, position: [0.45, -0.22, 0.04], orientation: [1.0, 0.0, 0.0, 0.0]}
+    place_pose: {frame_id: fr3_link0, position: [0.45, 0.22, 0.04], orientation: [1.0, 0.0, 0.0, 0.0]}
+  - id: object_2
+    model_name: long_cuboid
+    shape: box
+    dimensions: [0.10, 0.04, 0.04]
+    grasp_width: 0.045
+    approach_distance: 0.12
+    lift_distance: 0.15
+    allowed_touch_links: [fr3_leftfinger, fr3_rightfinger]
+    pick_pose: {frame_id: fr3_link0, position: [0.55, -0.22, 0.04], orientation: [1.0, 0.0, 0.0, 0.0]}
+    place_pose: {frame_id: fr3_link0, position: [0.55, 0.22, 0.04], orientation: [1.0, 0.0, 0.0, 0.0]}
+  - id: object_3
+    model_name: standing_cylinder
+    shape: cylinder
+    dimensions: [0.03, 0.08]
+    grasp_width: 0.065
+    approach_distance: 0.10
+    lift_distance: 0.16
+    allowed_touch_links: [fr3_leftfinger, fr3_rightfinger]
+    pick_pose: {frame_id: fr3_link0, position: [0.45, -0.10, 0.04], orientation: [1.0, 0.0, 0.0, 0.0]}
+    place_pose: {frame_id: fr3_link0, position: [0.45, 0.10, 0.04], orientation: [1.0, 0.0, 0.0, 0.0]}
+  - id: object_4
+    model_name: horizontal_cylinder
+    shape: cylinder
+    dimensions: [0.025, 0.12]
+    grasp_width: 0.055
+    approach_distance: 0.12
+    lift_distance: 0.16
+    allowed_touch_links: [fr3_leftfinger, fr3_rightfinger]
+    pick_pose: {frame_id: fr3_link0, position: [0.55, -0.10, 0.025], orientation: [0.7071, 0.0, 0.7071, 0.0]}
+    place_pose: {frame_id: fr3_link0, position: [0.55, 0.10, 0.025], orientation: [0.7071, 0.0, 0.7071, 0.0]}
+  - id: object_5
+    model_name: yellow_sphere
+    shape: sphere
+    dimensions: [0.035]
+    grasp_width: 0.070
+    approach_distance: 0.10
+    lift_distance: 0.15
+    allowed_touch_links: [fr3_leftfinger, fr3_rightfinger]
+    pick_pose: {frame_id: fr3_link0, position: [0.65, -0.16, 0.035], orientation: [1.0, 0.0, 0.0, 0.0]}
+    place_pose: {frame_id: fr3_link0, position: [0.65, 0.16, 0.035], orientation: [1.0, 0.0, 0.0, 0.0]}

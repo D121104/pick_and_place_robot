@@ -1,0 +1,91 @@
+# Five-object pick and place (FR3 MVP)
+
+## Current implementation
+
+This workspace provides a Gazebo Harmonic world with a table and five distinct objects, YAML object profiles using the `fr3_link0` frame, and a safe ROS 2 batch workflow coordinator. The coordinator defaults to `dry_run:=true`: it logs all pick-and-place stages and **does not** command a robot or attach objects.
+
+The application source tree [`src/`](src) contains only the project packages. Franka source dependencies are isolated in [`franka_dependencies/`](franka_dependencies), while ROS 2 control and Gazebo control integration are supplied by installed ROS Jazzy APT packages. The validated fake-hardware configuration uses planning group `fr3_arm`, end effector `fr3_hand`, and controllers `fr3_arm_controller` / `fr3_gripper`.
+
+## Dependency layout
+
+- [`franka_dependencies/src/franka_ros2`](franka_dependencies/src/franka_ros2), [`franka_dependencies/src/franka_description`](franka_dependencies/src/franka_description), and [`franka_dependencies/src/libfranka`](franka_dependencies/src/libfranka) are source-built only because no matching Jazzy APT packages are available.
+- `ros2_control`, controllers, and `gz_ros2_control` are installed from APT. The source clone is intentionally not retained in [`src/`](src).
+- [`franka_dependencies/COLCON_IGNORE`](franka_dependencies/COLCON_IGNORE) prevents a normal project build from discovering and rebuilding the nested dependency workspace.
+
+## Build
+
+Build the dependency workspace once after cloning or changing Franka sources:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+cd franka_dependencies
+colcon build --symlink-install --cmake-args -DBUILD_TESTING=OFF -DBUILD_TESTS=OFF
+```
+
+Build the project overlay from the repository root:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source franka_dependencies/install/setup.bash
+colcon build --base-paths src --symlink-install
+source install/setup.bash
+```
+
+## Run FR3 + Franka Hand in MoveIt fake hardware
+
+Every new terminal must source both overlays in this order:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source franka_dependencies/install/setup.bash
+source install/setup.bash
+ros2 launch five_object_bringup fr3_fake_hardware.launch.py
+```
+
+This is safe for a development machine: it fixes `robot_ip:=dont-care` and `use_fake_hardware:=true`. Follow [`docs/fr3-fake-hardware-validation.md`](docs/fr3-fake-hardware-validation.md) to validate RViz, joint states, controllers, and named poses.
+
+## Run FR3 + Franka Hand in the five-object Gazebo world
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source franka_dependencies/install/setup.bash
+source install/setup.bash
+ros2 launch five_object_bringup fr3_gazebo.launch.py rviz:=false
+```
+
+This launches the project world, spawns the official FR3 + Franka Hand model at the world origin, bridges simulation time, and activates `joint_state_broadcaster` plus `joint_position_example_controller`. The task manager remains `dry_run:=true`, so it only records the five-object workflow and does not command grasping, MoveIt execution, or Gazebo attachment.
+
+The official position example controller performs a small joint-space demonstration motion. It is used only to validate Gazebo `ros2_control` interfaces; it is not the final MoveIt trajectory controller. To inspect the active controllers in another sourced terminal, run:
+
+```bash
+ros2 control list_controllers -c /controller_manager
+```
+
+For a repeatable headless validation, use an unused ROS domain ID when other ROS/Gazebo sessions may be running:
+
+```bash
+export ROS_DOMAIN_ID=47
+ros2 launch five_object_bringup fr3_gazebo.launch.py run_task_manager:=false rviz:=false
+```
+
+## Run the safe workflow and world
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source franka_dependencies/install/setup.bash
+source install/setup.bash
+ros2 launch five_object_bringup demo.launch.py
+```
+
+Run only orchestration without Gazebo:
+
+```bash
+ros2 launch five_object_bringup demo.launch.py start_gazebo:=false
+```
+
+## Before simulation motion
+
+1. Complete the fake-hardware validation documented in [`docs/fr3-fake-hardware-validation.md`](docs/fr3-fake-hardware-validation.md).
+2. FR3 + Franka Hand Gazebo spawning and `ros2_control` feedback are validated through [`fr3_gazebo.launch.py`](src/five_object_bringup/launch/fr3_gazebo.launch.py). Keep the provided example controller separate from the eventual MoveIt execution controller.
+3. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
+4. Validate a single cube five times in simulation before setting `dry_run:=false`.
