@@ -69,6 +69,14 @@ To inspect the active controllers in another sourced terminal, run:
 ros2 control list_controllers -c /controller_manager
 ```
 
+To start the validated Gazebo + MoveIt integration without any motion command, run:
+
+```bash
+ros2 launch five_object_bringup fr3_gazebo_move_group.launch.py
+```
+
+It starts the official FR3 `move_group` configuration alongside the active effort trajectory controller. `move_group` consumes the FR3 joint states and the six collision objects published on `/planning_scene`; its `/get_planning_scene` service can be used to inspect the synchronized internal scene. This is a planning-stack prerequisite only: the launch does not call the planning or execution APIs, and it does not start the task manager.
+
 To verify the PlanningScene payload from another sourced terminal, run:
 
 ```bash
@@ -102,5 +110,6 @@ ros2 launch five_object_bringup demo.launch.py start_gazebo:=false
 1. Complete the fake-hardware validation documented in [`docs/fr3-fake-hardware-validation.md`](docs/fr3-fake-hardware-validation.md).
 2. FR3 + Franka Hand Gazebo spawning and `ros2_control` feedback are validated through [`fr3_gazebo.launch.py`](src/five_object_bringup/launch/fr3_gazebo.launch.py).
 3. The MoveIt-compatible arm-controller prerequisite is validated through [`fr3_gazebo_trajectory_controller.launch.py`](src/five_object_bringup/launch/fr3_gazebo_trajectory_controller.launch.py); exposing its action endpoint alone does not authorize motion.
-4. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
-5. Validate a single cube five times in simulation before setting `dry_run:=false`.
+4. The Gazebo/MoveIt planning-scene integration is validated through [`fr3_gazebo_move_group.launch.py`](src/five_object_bringup/launch/fr3_gazebo_move_group.launch.py); it does not call plan or execution APIs.
+5. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
+6. Validate a single cube five times in simulation before setting `dry_run:=false`.
