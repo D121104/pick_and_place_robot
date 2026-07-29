@@ -64,6 +64,13 @@ def generate_launch_description():
             ),
             Node(
                 package="five_object_task",
+                executable="scene_manager",
+                name="scene_manager",
+                output="screen",
+                parameters=[{"objects_file": objects_file}],
+            ),
+            Node(
+                package="five_object_task",
                 executable="task_manager",
                 name="task_manager",
                 output="screen",
