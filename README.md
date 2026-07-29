@@ -55,7 +55,15 @@ ros2 launch five_object_bringup fr3_gazebo.launch.py rviz:=false
 
 This launches the project world, spawns the official FR3 + Franka Hand model at the world origin, bridges simulation time, activates `joint_state_broadcaster` plus `joint_position_example_controller`, and starts `scene_manager`. Gazebo runs server-only (`-s`) so `gz_ros2_control` does not depend on the workstation OpenGL/EGL GUI stack; start a separate Gazebo GUI client only when interactive visualization is needed. The scene manager continuously publishes a PlanningScene diff containing `work_table` and the five Gazebo collision objects in the `fr3_link0` frame. The task manager remains `dry_run:=true`, so it only records the five-object workflow and does not command grasping, MoveIt execution, or Gazebo attachment.
 
-The official position example controller performs a small joint-space demonstration motion. It is used only to validate Gazebo `ros2_control` interfaces; it is not the final MoveIt trajectory controller. To inspect the active controllers in another sourced terminal, run:
+The official position example controller performs a small joint-space demonstration motion. It is used only to validate Gazebo `ros2_control` interfaces; it is not the final MoveIt trajectory controller. To start Gazebo with the effort-based trajectory controller expected by the FR3 MoveIt configuration instead, run:
+
+```bash
+ros2 launch five_object_bringup fr3_gazebo_trajectory_controller.launch.py
+```
+
+This launch waits for the official position example controller, loads `fr3_arm_controller`, then atomically deactivates the example controller and activates the seven-joint effort `JointTrajectoryController`. It exposes `/fr3_arm_controller/follow_joint_trajectory` but deliberately sends no trajectory goal. The task manager is disabled by this launch, and no gripper command or Gazebo/MoveIt attachment is performed.
+
+To inspect the active controllers in another sourced terminal, run:
 
 ```bash
 ros2 control list_controllers -c /controller_manager
@@ -92,6 +100,7 @@ ros2 launch five_object_bringup demo.launch.py start_gazebo:=false
 ## Before simulation motion
 
 1. Complete the fake-hardware validation documented in [`docs/fr3-fake-hardware-validation.md`](docs/fr3-fake-hardware-validation.md).
-2. FR3 + Franka Hand Gazebo spawning and `ros2_control` feedback are validated through [`fr3_gazebo.launch.py`](src/five_object_bringup/launch/fr3_gazebo.launch.py). Keep the provided example controller separate from the eventual MoveIt execution controller.
-3. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
-4. Validate a single cube five times in simulation before setting `dry_run:=false`.
+2. FR3 + Franka Hand Gazebo spawning and `ros2_control` feedback are validated through [`fr3_gazebo.launch.py`](src/five_object_bringup/launch/fr3_gazebo.launch.py).
+3. The MoveIt-compatible arm-controller prerequisite is validated through [`fr3_gazebo_trajectory_controller.launch.py`](src/five_object_bringup/launch/fr3_gazebo_trajectory_controller.launch.py); exposing its action endpoint alone does not authorize motion.
+4. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
+5. Validate a single cube five times in simulation before setting `dry_run:=false`.
