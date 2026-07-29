@@ -1,7 +1,8 @@
 """Publish the Gazebo table and five objects as a MoveIt PlanningScene diff.
 
-Object profiles use the FR3 base frame. The current Gazebo world places the FR3
-base at the world origin, so ``fr3_link0`` coordinates match the world poses.
+The official FR3 MoveIt model uses ``base`` as its planning frame. Gazebo places
+that base at the world origin, so profile coordinates expressed for
+``fr3_link0`` are published in ``base`` without a numeric transform.
 """
 
 from __future__ import annotations
@@ -19,8 +20,11 @@ from shape_msgs.msg import SolidPrimitive
 
 
 TABLE_ID = "work_table"
+PLANNING_FRAME = "base"
+# Keep the table's rear edge at x=0.50 m so the simulated FR3 home state is
+# collision-free while retaining a reachable workspace for all five objects.
 TABLE_DIMENSIONS = (1.0, 0.7, 0.7)
-TABLE_POSITION = (0.75, 0.0, 0.35)
+TABLE_POSITION = (1.0, 0.0, 0.35)
 
 
 class SceneManager(Node):
@@ -80,7 +84,7 @@ class SceneManager(Node):
         pose_data = item["pick_pose"]
         collision_object = CollisionObject()
         collision_object.id = str(item["model_name"])
-        collision_object.header.frame_id = str(pose_data["frame_id"])
+        collision_object.header.frame_id = PLANNING_FRAME
         collision_object.operation = CollisionObject.ADD
         collision_object.primitives = [cls._primitive(str(item["shape"]), item["dimensions"])]
         collision_object.primitive_poses = [cls._pose(pose_data["position"], pose_data["orientation"])]
@@ -99,7 +103,7 @@ class SceneManager(Node):
         scene.is_diff = True
         table = CollisionObject()
         table.id = TABLE_ID
-        table.header.frame_id = "fr3_link0"
+        table.header.frame_id = PLANNING_FRAME
         table.operation = CollisionObject.ADD
         table.primitives = [cls._primitive("box", list(TABLE_DIMENSIONS))]
         table.primitive_poses = [cls._pose(TABLE_POSITION, [0.0, 0.0, 0.0, 1.0])]

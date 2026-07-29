@@ -53,7 +53,7 @@ source install/setup.bash
 ros2 launch five_object_bringup fr3_gazebo.launch.py rviz:=false
 ```
 
-This launches the project world, spawns the official FR3 + Franka Hand model at the world origin, bridges simulation time, activates `joint_state_broadcaster` plus `joint_position_example_controller`, and starts `scene_manager`. Gazebo runs server-only (`-s`) so `gz_ros2_control` does not depend on the workstation OpenGL/EGL GUI stack; start a separate Gazebo GUI client only when interactive visualization is needed. The scene manager continuously publishes a PlanningScene diff containing `work_table` and the five Gazebo collision objects in the `fr3_link0` frame. The task manager remains `dry_run:=true`, so it only records the five-object workflow and does not command grasping, MoveIt execution, or Gazebo attachment.
+This launches the project world, spawns the official FR3 + Franka Hand model at the world origin, bridges simulation time, activates `joint_state_broadcaster` plus `joint_position_example_controller`, and starts `scene_manager`. Gazebo runs server-only (`-s`) so `gz_ros2_control` does not depend on the workstation OpenGL/EGL GUI stack; start a separate Gazebo GUI client only when interactive visualization is needed. The scene manager continuously publishes a PlanningScene diff containing `work_table` and the five Gazebo collision objects in MoveIt's `base` planning frame. The task manager remains `dry_run:=true`, so it only records the five-object workflow and does not command grasping, MoveIt execution, or Gazebo attachment.
 
 The official position example controller performs a small joint-space demonstration motion. It is used only to validate Gazebo `ros2_control` interfaces; it is not the final MoveIt trajectory controller. To start Gazebo with the effort-based trajectory controller expected by the FR3 MoveIt configuration instead, run:
 
@@ -83,6 +83,21 @@ To verify the PlanningScene payload from another sourced terminal, run:
 ros2 topic echo --once /planning_scene
 ```
 
+### Safe Python plan-only validation for red_cube
+
+After starting the Gazebo + MoveIt stack above, run this from a second sourced terminal:
+
+```bash
+export ROS_DOMAIN_ID=65
+ros2 run five_object_task red_cube_plan_only --ros-args \
+  -p objects_file:="/home/ddd/projects/pick_and_place_ws/src/five_object_task/config/objects.yaml" \
+  -p planning_time_sec:=15.0 \
+  -p action_timeout_sec:=45.0 \
+  -p service_timeout_sec:=30.0
+```
+
+The Python node queries `/get_planning_scene`, verifies the six collision objects and current robot state, then requests one collision-checked pre-grasp plan for `red_cube` through `/move_action`. It sets `planning_options.plan_only:=true` and requires a non-empty planned trajectory. It never calls `/execute_trajectory`, `/fr3_arm_controller/follow_joint_trajectory`, a gripper action, or a Gazebo/MoveIt attach API.
+
 For a repeatable headless validation, use an unused ROS domain ID when other ROS/Gazebo sessions may be running:
 
 ```bash
@@ -111,5 +126,6 @@ ros2 launch five_object_bringup demo.launch.py start_gazebo:=false
 2. FR3 + Franka Hand Gazebo spawning and `ros2_control` feedback are validated through [`fr3_gazebo.launch.py`](src/five_object_bringup/launch/fr3_gazebo.launch.py).
 3. The MoveIt-compatible arm-controller prerequisite is validated through [`fr3_gazebo_trajectory_controller.launch.py`](src/five_object_bringup/launch/fr3_gazebo_trajectory_controller.launch.py); exposing its action endpoint alone does not authorize motion.
 4. The Gazebo/MoveIt planning-scene integration is validated through [`fr3_gazebo_move_group.launch.py`](src/five_object_bringup/launch/fr3_gazebo_move_group.launch.py); it does not call plan or execution APIs.
-5. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
-6. Validate a single cube five times in simulation before setting `dry_run:=false`.
+5. [`red_cube_plan_only.py`](src/five_object_task/five_object_task/red_cube_plan_only.py) validates one collision-checked plan without execution; it is not a pick, gripper, or attachment test.
+6. Implement the guarded live adapter in [`task_manager.py`](src/five_object_task/five_object_task/task_manager.py) with MoveIt planning/execution, PlanningScene attach/detach, and a verified Gazebo attachment plugin.
+7. Validate a single cube five times in simulation before setting `dry_run:=false`.
